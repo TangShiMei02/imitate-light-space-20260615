@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Relativistic Spaceship</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="viewport-fit=cover, width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0, initial-scale=1.0">
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <link rel="apple-touch-icon" href="icon_512_512.png">
+        <style>
+            html, body {
+                margin: 0px;
+                width:100%;
+                height:100%;
+                min-height:100%;
+                overflow: hidden;
+                color: #FF9000;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 2.1vh;
+                background-color: #000000;
+  -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+     -khtml-user-select: none; /* Konqueror HTML */
+       -moz-user-select: none; /* Old versions of Firefox */
+        -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none; /* Non-prefixed version, currently
+                                  supported by Chrome, Opera and Firefox */
+            }
+            #canvas {
+                position: absolute;
+                top : 0px;
+                left: 0px;
+                background-color: #000;
+                width: 100%;
+                height: 100%;
+                border: 0px;
+                margin:  0px;
+                padding: 0px;
+            }
+            .container{
+              position: absolute;
+              top : 0px;
+              left: 0px;
+              bottom:0;
+              right:0;
+              border: 0px;
+              padding: 0px;
+              margin: env(safe-area-inset-top) env(safe-area-inset-right)
+               env(safe-area-inset-bottom) env(safe-area-inset-left);
+              z-index: 10;
+            }
+            #info {
+                z-index: 10;
+            }
+
+            .slider_right{
+              top: 20vh;
+              height: 60vh;
+              right: 2pt;
+            }
+
+            .slider_left{
+              top: 20vh;
+              height: 60vh;
+              left: 2pt;
+            }
+
+            .slider {
+              position:absolute;
+              width: 1.2em;
+              max-width: 1.2em;
+              border-style: solid;
+              border-width:2pt;
+              border-color:#0000cf;
+              z-index: 10;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 2.1vh;
+            }
+            .slider_bar {
+              position:absolute;
+              left: 0;
+              top: 50%;
+              width: 100%;
+              height: 0;
+              background-color:red;
+              box-sizing: border-box;
+              margin:0px;
+            }
+            .slider_text {
+              margin: 0;
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              -ms-transform: translate(-50%, -50%);
+              transform: translate(-50%, -50%);
+              text-align: center;
+              z-index: 20;
+            }
+
+            .slider_number{
+              position:absolute;
+              top:10%;
+              white-space: nowrap;
+              transform: translate(0, -50%);
+              background-color: black;
+            }
+            .slider_right .slider_number{
+              right:130%;
+            }
+            .slider_left .slider_number{
+              left:130%;
+            }
+
+            #more_info{
+              position:absolute;
+              font-size:80%;
+              bottom:1em;
+              right:0%;
+            }
+
+            #copyright{
+              position:absolute;
+              font-size:60%;
+              bottom:0.1em;
+              left:0%;
+            }
+
+            .visible {
+              visibility: visible;
+              opacity: 1;
+              transition: opacity 0.2s linear;
+            }
+
+            .hidden{
+              visibility: hidden;
+              opacity: 0;
+              transition: visibility 0s 2s, opacity 2s linear;
+            }
+
+            .hidden_fast{
+              visibility: hidden;
+              opacity: 0;
+              transition: visibility 0s 0.5s, opacity 0.5s linear;
+            }
+
+
+            .value_line{
+              text-align:right;
+              margin:0;
+              padding:0;
+            }
+
+            .number_box{
+              display: inline-block;
+              min-width: 6em;
+              height:100%;
+              font-family: Courier, monospace;
+              vertical-align: middle;
+              text-align:left;
+            }
+
+            .number_inline{
+              display: inline;
+              overflow-wrap: break-word;
+            }
+
+            .info_text{
+              width:calc(100% - 6em);
+              padding-left:3em;
+              padding-right:3em;
+              padding-top:1em;
+
+              z-index: 10;
+              font-family: Arial, Helvetica, sans-serif;
+              white-space: pre-wrap;
+            }
+
+            .speed_line{
+              width:calc(100% - 6em);
+              padding-left:3em;
+              padding-right:3em;
+            }
+            a{
+              color: inherit;
+              text-decoration:underline;
+            }
+
+            .underlined{
+              text-decoration:underline;
+            }
+
+            #about{
+              position:absolute;
+              margin-left:0.5em;
+              margin-right:0.5em;
+              bottom:1em;
+              background-color:black;
+              border-style: solid;
+              border-width:1px;
+              border-color:#ff7000;
+              padding:1em;
+              z-index:50;
+            }
+
+        </style>
+    </head>
+    <body>
+        <div id="canvas"></div>
+        <div class="container" id="all_ui" ondblclick="toggleFullscreen()">
+        <div id="info">
+          <noscript>You need to enable JavaScript for this page to work.<br></noscript>
+          <div id="collapse_mark" onclick="hide_button_click()"></div>
+          <div id="hideable">
+          <div id="explanation" class="info_text" onclick="hide_button_click()"></div><br>
+          <div class="speed_line" onclick="hide_button_click()">The ship is flying at <div id="speed" class="number_box number_inline">0%</div> of the speed of light.</div>
+            <div id="more_info">
+              <div class="value_line">&gamma; = <div id="gamma" class="number_box">1</div></div>
+              <div class="value_line">Distance (light years) = <div id="distance" class="number_box">0</div></div>
+              <div class="value_line">Screen center Doppler factor = <div id="doppler" class="number_box">1</div></div>
+              <div class="value_line">Max Doppler factor = <div id="doppler_max" class="number_box">1</div></div>
+              <div class="value_line">Ship time (years) = <div id="ship_time" class="number_box">0</div></div>
+              <div class="value_line">World time (years) = <div id="world_time" class="number_box">0</div></div>
+          </div>
+        </div>
+        </div>
+        <div id="copyright" onclick="show_about()">© 2020 Dmytry Lavrov.<!--<a href="http://dmytry.com">© 2020 Dmytry Lavrov.</a> <a href="https://github.com/mrdoob/three.js/">Uses Three.JS framework.</a>--></div>
+
+        <div id="acceleration" class="slider slider_left">
+        <div class="slider_text">
+        A<br/>C<br/>C<br/>E<br/>L<br/>E<br/>R<br/>A<br/>T<br/>I<br/>O<br/>N
+        </div>
+        <div class="slider_bar"></div>
+        <div class="slider_number hidden">1</div>
+        </div>
+
+        <div id="exposure" class="slider slider_right">
+        <div class="slider_text">
+        B<br/>R<br/>I<br/>G<br/>H<br/>T<br/>N<br/>E<br/>S<br/>S<br/>
+        </div>
+        <div class="slider_bar"></div>
+        <div class="slider_number hidden">1</div>
+        </div>
+
+        <div id="about" class="hidden_fast">Relativistic flight visualizer by <a href="http://dmytry.com">Dmytry Lavrov</a>.<br>
+        This project is open source; you can obtain sources at<br>
+        <a href="https://github.com/Dmytry/space">https://github.com/Dmytry/space</a><br>
+        It uses Three.JS webgl framework; the three.js license is <a href="three.js.LICENSE.txt">here</a>.
+        </div>
+
+        </div>
+
+        <script src="three.js"></script>
+        <script src="PyramidBloomPass.js?v=2"></script>
+
+<script id="starfield_vs" type="x-shader/x-vertex">
+precision highp float;
+attribute vec4 my_position;
+// Camera position in smallest level grid cells.
+// the modelview position has only fractional part.
+uniform vec3 offset;
+uniform float brightness_scale;
+uniform vec3 velocity;// observer velocity in local frame of refernece
+
+uniform vec3 frac_cam_pos;
+uniform mat4 lorentz; // Lorentz transform and rotation
+
+vec3 blackbody_radiation(float t){/// implements plank law
+    const float t_white=6000.0;
+    const float b_r=22135.0;
+    const float b_g=26159.0;
+    const float b_b=31972.0;
+    const float a_r=exp(b_r/6000.0)-1.0;
+    const float a_g=exp(b_g/6000.0)-1.0;
+    const float a_b=exp(b_b/6000.0)-1.0;
+    return vec3(a_r/(exp(b_r/t)-1.0), a_g/(exp(b_g/t)-1.0), a_b/(exp(b_b/t)-1.0));
+}
+
+const mat3 random_rotate_1=mat3(
+-0.449494, -0.336526, -0.827469,
+0.890225, -0.0921674, -0.4461,
+0.0738586, -0.937153, 0.341013
+);
+vec3 rand3(vec4 co){
+    return fract(sin(random_rotate_1*co.xyz+vec3(co.w*200.0,0.0,0.0))*43758.5453);
+}
+
+const float prevalence_red_giants_factor=3.0;/// larger, more red giants
+const float brightness_distribution_factor=2.0; /// larger, more nonuniform brightness
+
+void brightness_temperature(vec3 pos, out float brightness_factor, out float temperature){
+    vec3 ab=rand3(vec4(pos, 1.234567));
+    float a=ab.x;
+    float b=ab.y;
+    float br=1.0/(a+1.0/brightness_distribution_factor);
+    const float tmp_distr=prevalence_red_giants_factor;
+    float t=exp(-b*tmp_distr)*30000.0;
+    temperature=t;
+    vec3 c=blackbody_radiation(t);
+    float lc=length(c);
+    brightness_factor=br/lc;
+}
+
+varying vec4 color;
+void main() {
+    float grid_size=exp2(my_position.w);
+    float offset_scale=exp2(-my_position.w);
+    vec3 offset_s=offset*offset_scale;
+
+    vec3 render_offset=(fract(offset_s)-vec3(0.5))*grid_size;
+
+    vec3 seed=floor(offset_s)*grid_size+my_position.xyz;
+
+    vec3 star_offset=rand3(vec4(seed, my_position.w))*2.0-vec3(1.0);
+
+    vec3 star_pos_local=my_position.xyz + star_offset*grid_size - render_offset;
+
+    // range of my_position (in grid_sizes) is from -15.5 to 15.5
+    // star offset is +-1 grid size
+    // render_offset is +-0.5 grid size
+    // 14x grid size is the furthest that the star could pop into the view.
+
+    float bf, temperature;
+    brightness_temperature(seed+vec3(1.1, 2.2, 3.3), bf, temperature);
+
+ //Doppler effect and aberration at once using Lorentz transformation
+    vec3 dpos=star_pos_local - frac_cam_pos;
+    float r2=dot(dpos, dpos);
+    float r=sqrt(r2);
+    float fade=clamp((14.0*grid_size-r)*0.5, 0.0, 1.0);/*r-grid_size*14.0;*///r/grid_size - 14.0;
+    // 4-position of where and when the light was emitted
+    vec4 dpos_dt_world=vec4(dpos, -r);
+    vec4 dpos_dt_local=lorentz*dpos_dt_world;
+    // normalize to avoid clipping
+    vec3 dir=normalize(dpos_dt_local.xyz);
+    // How this works: both observers agree that the same number of waves fit into the spacetime interval.
+    // The frequency change is thus the ratio of times.
+    float df=dpos_dt_local.w/dpos_dt_world.w;
+
+    // df*df is a correction based on reading
+/* Intensity changes in the Doppler effect
+Montgomery H. Johnson and Edward Teller
+PNAS February 1, 1982 79 (4) 1340; */
+// Todo: verify correctness by transforming electromagnetic wave's field equations.
+// I'll try to get a second set of eyes on this.
+    vec3 col = blackbody_radiation(temperature*df)*(bf*brightness_scale/(r2*df*df));
+
+    gl_Position = projectionMatrix * vec4(dir, 1.0);
+    color=vec4(col*fade, 1.0);
+    gl_PointSize=1.0;
+}
+</script>
+<script id="starfield_fs" type="x-shader/x-fragment">
+varying vec4 color;
+void main() {
+    gl_FragColor = color;
+}
+</script>
+
+<script id="cmb_vs" type="x-shader/x-vertex">
+// Cosmic microwave background shader. Requires a mesh with positions at r=1
+precision highp float;
+uniform float brightness_scale;
+uniform mat4 lorentz; // rotation plus Lorentz transform
+
+const float temperature=2.725;
+
+vec3 blackbody_radiation(float t){/// implements plank law
+    const float t_white=6000.0;
+    const float b_r=22135.0;
+    const float b_g=26159.0;
+    const float b_b=31972.0;
+    const float a_r=exp(b_r/6000.0)-1.0;
+    const float a_g=exp(b_g/6000.0)-1.0;
+    const float a_b=exp(b_b/6000.0)-1.0;
+    return vec3(a_r/(exp(b_r/t)-1.0), a_g/(exp(b_g/t)-1.0), a_b/(exp(b_b/t)-1.0));
+}
+varying vec4 color;
+void main() {
+ //Doppler effect and aberration at once using Lorentz transformation
+    vec3 dpos=position;
+    float r2=1.0;
+    float r=1.0;
+    // 4-position of where the light was emitted
+    vec4 dpos_dt_world=vec4(dpos, -r);
+    vec4 dpos_dt_local=lorentz*dpos_dt_world;
+    // normalize to avoid clipping
+    vec3 dir=normalize(dpos_dt_local.xyz);
+    // How this works: both observers agree that the same number of waves fit into the spacetime interval.
+    // The frequency change is thus the ratio of times.
+    float df=dpos_dt_local.w/dpos_dt_world.w;
+
+    vec3 col = blackbody_radiation(temperature*df)*(brightness_scale/(df*df));
+
+    gl_Position = projectionMatrix * vec4(dir, 1.0);// * view_pos;
+
+    color=vec4(col, 1.0);
+    gl_PointSize=1.0;
+}
+</script>
+
+<script id="tonemap_vs" type="x-shader/x-vertex">
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+}
+</script>
+<script id="tonemap_fs" type="x-shader/x-fragment">
+uniform sampler2D tDiffuse;
+uniform float color_scale;
+uniform vec3 color_bias;
+varying vec2 vUv;
+//const float bias=0.000061035*1.3179;
+void main(){
+  vec4 texture_color=texture2D(tDiffuse, vUv);
+  gl_FragColor=vec4(pow((texture_color.xyz-color_bias)*color_scale, vec3(0.6)), 1.0);//LinearTosRGB(texture_color);//vec4(pow(texture_color.xyz, 0.5), 1.0);
+}
+</script>
+
+<script>
+var explanations=[
+  {text:"Welcome to the Relativistic Spaceship page. Click anywhere on the Acceleration slider.", max_speed:0.05},
+  {text:"Note that this is a time lapse; 1 year of the ship time is shown in 1 second.", max_speed:0.2},
+  {text:"Aberration makes stars appear as if they are more forward of the ship.", max_speed:0.5},
+  {text:"Aberration is the cause of the zooming out effect.", max_speed:0.6},
+  {text:"Doppler effect not only raises and lowers frequency, but also intensity.", max_speed:0.9},
+  {text:"Due to time dilation, perceived speed increases faster and faster.", max_speed:0.99},
+  {text:"While visible light blue-shifts to ultraviolet, infrared takes its place.", max_speed:0.999},
+  {text:"More and more photons hit the ship each ship second.", max_speed:0.999993},
+  {text:"Deep infrared left over from the big bang is blue-shifted too.", max_speed:0.999996},
+  {text:"There is a lot of cosmic microwave background radiation.", max_speed:0.999999},
+  {text:"Now you are staring into the big bang in all its glory; make sure to wear safety squints.", max_speed:1}
+];
+
+var current_explanation=-1;
+
+var explanation_duration=5;
+var current_explanation_countdown=-1;
+
+function update_explanation(speed, dt){
+  var i=0;
+  for(; i<explanations.length && explanations[i].max_speed<speed; ++i){
+  };
+  if(i==explanations.length)i=explanations.length-1;
+  if(i!=current_explanation){
+    if(current_explanation_countdown<0){
+      //forward or back?
+      if(i>current_explanation)current_explanation++; else current_explanation--;
+      if(current_explanation>=0 && current_explanation<explanations.length){
+        infos.explanation.textContent=explanations[current_explanation].text;
+      }
+      current_explanation_countdown=explanation_duration;
+    }else{
+    }
+  }
+  current_explanation_countdown-=dt;
+}
+
+var infos={};
+var sliders={};
+
+var use_float_texture=true;
+
+const PyramidBloomPass=PyramidBloomPassFunc(THREE);
+
+var camera, scene, renderer, controls, container;
+var mesh_stars;
+var uniforms_stars = {
+    offset: {type: 'v3', value: new THREE.Vector3(0,0,0)},
+    brightness_scale : {type: 'f', value : 0.01},
+    velocity: {type: 'v3', value: new THREE.Vector3(0, 0, 0)},
+    frac_cam_pos: {type:'v3', value: new THREE.Vector3(0, 0, 0)},
+    lorentz: {type: 'm4', value: new THREE.Matrix4()}
+};
+
+var uniforms_cmb = {// cosmic microwave background radiation
+    brightness_scale : {type: 'f', value : 0.01},
+    lorentz: {type: 'm4', value: new THREE.Matrix4()}
+};
+
+var render_target;
+var fs_quad;
+var fs_quad_scene;
+var fs_quad_camera;
+var bloom_pass;
+
+var throttle_element;
+var throttle_bar_element;
+var throttle_value=0.0;
+
+var year_in_seconds=3.154e+7;
+var c_in_m_per_second=3.0E8;
+var accel_scale=year_in_seconds/c_in_m_per_second;
+
+var resolution_brightness_factor=0.1;
+var exposure=1.0;
+
+var color_storage_scale=1.0/64;
+// smallest normal 16 bit float number, used to avoid banding on system that treat denormals as zero
+var color_storage_bias=0.000061035*4.1;//0.000061035*2;
+
+// used to wrap around coordinates sent to webgl
+var grid_wraparound=1048576;
+
+var prev_time_ms=-1;
+var global_time_ms=0;
+var throttle_down=false;
+var old_throttle_value=0;
+var throttle_transition_start=-1;
+
+/*
+How much should I scale cosmic microwave background?
+Sun has radius of 7E8 meters
+and at distance of 1 light year (9.46E15 meters) it is occupying solid angle of pi*(7E8/9.46E15)^2 = 1.72E-14 steradian
+Suppose sun at 1ly is scaled at 1.
+Then the scaling would be 5.81E13 per steradian
+Thus the CMB total should be 4*pi*5.81E13 = 7.3E14
+*/
+
+var CMB_scale=7.3E14;
+
+// The cosmic microwave background is drawn as 20 stars at vertices of a dodecahedron.
+// That is accurate enough because it only becomes visible when those are aberrate'd into a point anyway.
+
+var a=1.0/Math.sqrt(3);
+var b=a*(0.5+0.5*Math.sqrt(5));
+var c=a/(0.5+0.5*Math.sqrt(5));
+var dodecahedron_vertices=new Float32Array([
+  a,a,a,
+  -a,a,a,
+  a,-a,a,
+  -a,-a,a,
+
+  a,a,-a,
+  -a,a,-a,
+  a,-a,-a,
+  -a,-a,-a,
+
+  0, b, c,
+  0, -b, c,
+  0, b, -c,
+  0, -b, -c,
+
+  c, 0, b,
+  -c, 0, b,
+  c, 0, -b,
+  -c, 0, -b,
+
+  b, c, 0,
+  -b, c, 0,
+  b, -c, 0,
+  -b, -c, 0
+]);
+
+// All of the following is for normalized units where c=1
+
+function gamma_speed2(speed2){
+  return 1/Math.sqrt(1-speed2);
+}
+
+// Different convention! Using x y z ct here instead of ct x y z
+// This matrix transforms from the stationary frame to the frame moving at a given speed
+function lorentz_matrix(v, max_gamma_){
+  var max_gamma=max_gamma_ || 1E10;
+  var result=new THREE.Matrix4();
+  var v2=v.lengthSq();
+  if(v2<1E-20 || v2>=1){
+    result.set(
+      1, 0, 0, -v.x,
+      0, 1, 0, -v.y,
+      0, 0, 1, -v.z,
+      -v.x, -v.y, -v.z, 1
+    );
+  }else{
+    var gamma=Math.min(gamma_speed2(v2), max_gamma);
+    var q=(gamma-1)/v2;
+    result.set(
+      1+q*v.x*v.x, q*v.x*v.y, q*v.x*v.z, -gamma*v.x,
+      q*v.x*v.y, 1+q*v.y*v.y, q*v.y*v.z, -gamma*v.y,
+      q*v.x*v.z, q*v.y*v.z, 1+q*v.z*v.z, -gamma*v.z,
+      -gamma*v.x, -gamma*v.y, -gamma*v.z, gamma
+    );
+  }
+  return result;
+}
+
+function lorentz_matrix_v4(v){
+  var result=new THREE.Matrix4();
+  var v2=v.x*v.x + v.y*v.y + v.z*v.z;// velocity^2 * gamma^2
+  if(v2<1E-20){// avoid divide by zero
+    result.set(
+      1, 0, 0, -v.x,
+      0, 1, 0, -v.y,
+      0, 0, 1, -v.z,
+      -v.x, -v.y, -v.z, 1
+    );
+  }else{
+    var gamma=v.w;
+    var q=(gamma-1)/v2; // everything multiplied by q has gamma^2 in it so it cancels out gamma^2 in v2
+    result.set(
+      1+q*v.x*v.x, q*v.x*v.y, q*v.x*v.z, -v.x,
+      q*v.x*v.y, 1+q*v.y*v.y, q*v.y*v.z, -v.y,
+      q*v.x*v.z, q*v.y*v.z, 1+q*v.z*v.z, -v.z,
+      -v.x, -v.y, -v.z, v.w
+    );
+  }
+  return result;
+}
+// Different convention! Using x y z ct here instead of ct x y z
+// Ill defined for speeds at or above 1 (speed of light)
+// gamma -> infinity and this whole vector -> infinity
+function four_velocity(v){
+  var gamma=gamma_speed2(v.lengthSq());
+  return new THREE.Vector4(v.x*gamma, v.y*gamma, v.z*gamma, gamma);
+}
+
+function four_velocity_to_three_velocity(v){
+  return new THREE.Vector3(v.x/v.w, v.y/v.w, v.z/v.w);
+}
+
+// ship_velocity is a 3-velocity
+// returns new ship velocity as a four velocity
+function velocity_add(ship_orientation, ship_velocity, boost_velocity){
+  var ship_to_world=lorentz_matrix(ship_velocity.clone().negate());
+  var bv=four_velocity(boost_velocity.clone().applyQuaternion(ship_orientation));
+  var bv_world=bv.applyMatrix4(ship_to_world);
+  return bv_world;
+}
+
+// ship_velocity is a 4-velocity
+// returns new ship velocity as a four velocity
+function velocity_add_v4(ship_orientation, ship_velocity, boost_velocity){
+  var v=new THREE.Vector4(-ship_velocity.x, -ship_velocity.y, -ship_velocity.z, ship_velocity.w);
+  var ship_to_world=lorentz_matrix_v4(v);
+  var bv=four_velocity(boost_velocity.clone().applyQuaternion(ship_orientation));
+  var bv_world=bv.applyMatrix4(ship_to_world);
+  return bv_world;
+}
+
+// normalizes four velocity by computing gamma from beta*gamma
+function normalize_v4(v){
+  var u2=(v.x*v.x+v.y*v.y+v.z*v.z);
+  // potentially unstable?
+  //v.multiplyScalar(1/sqrt(v.w*v.w-u2));
+  //ww-(xx+yy+zz)=1;
+  //ww=1+(xx+yy+zz)
+  v.w=Math.sqrt(1+u2);
+}
+
+// normalizes four vector by adjusting xyz to be correct for a given gamma
+// negative z velocity if v is too short
+function normalize_from_gamma(v, default_dir){
+  var u2=v.x*v.x+v.y*v.y+v.z*v.z;
+  if(u2<1E-40){
+    v.x=default_dir.x;
+    v.y=default_dir.y;
+    v.z=default_dir.z;
+    u2=v.x*v.x+v.y*v.y+v.z*v.z;
+    if(u2<1E-40){
+      u2=1;
+      v.z=-1;
+    }
+  }
+  var s=Math.sqrt((v.w*v.w-1)/u2);
+  v.x*=s;
+  v.y*=s;
+  v.z*=s;
+}
+// returns four velocity with clamped gamma;
+function clamp_gamma(v_, max=1E5){
+  var v=v_.clone();
+  if(v.w>max){
+    v.w=max;
+    var s=Math.sqrt((v.w*v.w-1)/(v.x*v.x+v.y*v.y+v.z*v.z));
+    v.x*=s;
+    v.y*=s;
+    v.z*=s;
+  }
+  return v;
+}
+
+function gamma_to_one_minus_beta(gamma){
+  if(gamma<1E3){
+    return 1-Math.sqrt(1-1/(gamma*gamma));
+  }else{
+    return 1/(2*gamma*gamma);
+  }
+
+}
+
+function one_minus_x_percent_string(x){
+  if(x>=0.009)return ((1-x)*100).toFixed(2);
+  var nines=Math.floor(-Math.log10(x));
+  var multiplier=Math.pow(10, nines);
+  var last_2_digits=Math.floor(100-x*multiplier*100).toString();
+
+  return "99."+"9".repeat(nines-2)+("0".repeat(2-last_2_digits.length))+last_2_digits;
+}
+
+/*
+float doppler(vec3 v, vec3 dir){/// doppler shift of frequency
+	float dl=length(dir);
+	float gamma=1.0/sqrt(1.0-dot(v,v));
+	return gamma*(1.0+dot(v,dir)/dl);
+}
+*/
+
+function forward_doppler(vel){
+  var v=vel.length();
+  return Math.sqrt((1+v)/((1-v)+2E-40));
+}
+// more robust
+function forward_doppler_from_gamma(gamma){
+  var k=gamma_to_one_minus_beta(gamma);
+  return Math.sqrt((2-k)/k);
+}
+
+// vel: observer velocity (in world)
+// dir: view direction (in observer)
+// Can be used for auto exposure
+function doppler_for_view_dir(vel, dir){
+  // todo: simplify?
+  var u2=vel.lengthSq();
+  var u=Math.sqrt(u2);
+  var gamma=1/(Math.sqrt(1-u2)+1E-20);
+  var dl=dir.length();
+  var v_dot_d=vel.dot(dir)/dl;
+
+  var v_cos_angle=(v_dot_d-u2)/(1-v_dot_d+1E-20);
+
+  var result=gamma*(1.0 + v_cos_angle);
+
+  return result;
+  // old_c=(new_c-u)/(1-u*new_c)
+}
+
+function temperature_to_color(t){
+  var b_r=22135.0;
+  var b_g=26159.0;
+  var b_b=31972.0;
+  var a_r=Math.exp(b_r/6000.0)-1.0;
+  var a_b=Math.exp(b_b/6000.0)-1.0;
+  var a_g=Math.exp(b_g/6000.0)-1.0;
+  return [a_r/(Math.exp(b_r/t)-1.0), a_g/(Math.exp(b_g/t)-1.0), a_b/(Math.exp(b_b/t)-1.0)];
+}
+
+function doppler_to_exposure(d){
+  var a=temperature_to_color(6000*d);
+  return 1.0/a[1];//3.0/(a[0]+a[1]+a[2]);
+}
+
+/*Spaceship controls code*/
+function Spaceship(object, domElement){
+  var turn_speed=1.0;
+	var key_turn_speed=0.2;
+	var roll_speed=0.1;
+
+  this.object=object;
+  this.domElement=domElement;
+  this.pos=new THREE.Vector3(0,0,0);
+  this.big_pos=new THREE.Vector3(0,0,0);
+  this.offset=new THREE.Vector3(0,0,0);
+  this.ori=new THREE.Quaternion(0,0,0,1);
+  this.vel=new THREE.Vector3(0,0,0);
+  this.forward=new THREE.Vector3(0,0,-1);
+  this.vel4=new THREE.Vector4(0,0,0,1);
+
+  this.mouse_is_down=false;
+  this.mouse_prev_x=0;
+  this.mouse_prev_y=0;
+
+  this.touch_prev_x=0;
+  this.touch_prev_y=0;
+
+  this.keys=[];
+  this.prev_update_time=-1;
+
+  this.time=0.0;// throttle is in meters per second squared
+  this.world_time=0.0;
+
+  var s=this;
+
+  var evt_elem=window;//domElement;
+
+  function onMouseMove ( event ) {
+    console.log("Spaceship mouse moved");
+    var x=event.clientX;
+    var y=event.clientY;
+    var dx=x-s.mouse_prev_x;
+    var dy=y-s.mouse_prev_y;
+    dx/=domElement.clientHeight;
+    dy/=domElement.clientHeight;
+
+    s.mouse_prev_x=x;
+    s.mouse_prev_y=y;
+    if(s.mouse_is_down){
+      var rotate_by=new THREE.Quaternion(dy*turn_speed, dx*turn_speed,0,1.0);
+      s.ori=s.ori.multiply(rotate_by);
+      s.ori=s.ori.normalize();
+    }
+
+  };
+
+  function onTouchMove ( event ) {
+    console.log("Spaceship touch moved");
+    var x=event.touches[0].clientX;
+    var y=event.touches[0].clientY;
+    var dx=x-s.touch_prev_x;
+    var dy=y-s.touch_prev_y;
+    dx/=domElement.clientHeight;
+    dy/=domElement.clientHeight;
+
+    s.touch_prev_x=x;
+    s.touch_prev_y=y;
+
+    var rotate_by=new THREE.Quaternion(dy*turn_speed, dx*turn_speed,0,1.0);
+    s.ori=s.ori.multiply(rotate_by);
+    s.ori=s.ori.normalize();
+    event.preventDefault();
+
+  };
+
+
+  function onMouseUp(event){
+    s.mouse_is_down=false;
+    console.log("mouse up event");
+    evt_elem.removeEventListener('mousemove', onMouseMove);
+    evt_elem.removeEventListener('mouseup', onMouseUp);
+  };
+
+  evt_elem.addEventListener('mousedown', function(event){
+    //openFullscreen();
+    s.mouse_is_down=true;
+    console.log("Spaceship mouse down");
+    s.mouse_prev_x=event.clientX;
+    s.mouse_prev_y=event.clientY;
+    evt_elem.addEventListener( 'mousemove', onMouseMove, false );
+    evt_elem.addEventListener( 'mouseup', onMouseUp, false );
+  });
+
+  evt_elem.addEventListener('touchstart', function(event){
+    console.log("Spaceship touch start");
+    s.mouse_is_down=true;
+    s.touch_prev_x=event.touches[0].clientX;
+    s.touch_prev_y=event.touches[0].clientY;
+    evt_elem.addEventListener( 'touchmove', onTouchMove, { passive: false } );
+  });
+
+
+  window.addEventListener('keydown', function(event){
+    console.log("Key down: "+event.keyCode);
+    s.keys[event.keyCode]=true;
+    /*if(event.keyCode==32){
+      throttle_value=1;
+      update_throttle();
+    }*/
+  });
+  window.addEventListener('keyup', function(event){
+    console.log("Key up: "+event.keyCode);
+    s.keys[event.keyCode]=false;
+    throttle_value=0;
+    sliders.acceleration.value=throttle_value;
+    //if(event.keyCode==32){
+      //throttle_value=0;
+      sliders.acceleration.update_view();
+    //}
+  });
+
+  function to_fixed_or_exp(val, max_length){
+
+  }
+
+  this.update=function(dt){
+    if(!(dt>=0 && dt<2.0))return;
+
+    s.forward=(new THREE.Vector3(0,0,-1)).applyQuaternion(s.ori);
+    var forward=s.forward;
+    s.time+=dt;
+
+    var key_control=false;
+    var dir_vector=new THREE.Vector3(0,0,0);
+    if(s.keys[32] || s.keys[87]){
+      dir_vector.z=-1;
+    }
+    if(s.keys[83]){
+      dir_vector.z=1;
+    }
+    if(s.keys[65]){
+      dir_vector.x-=1;
+    }
+    if(s.keys[68]){
+      dir_vector.x+=1;
+    }
+    if(dir_vector.z!=0){
+      throttle_value=-dir_vector.z;
+    }
+
+    if(dir_vector.length()>1E-20){
+      dir_vector.normalize();
+      dir_vector.multiplyScalar(accel_scale*dt);
+    }else{
+    	dir_vector.z=-accel_scale*throttle_value*dt
+    }
+
+    sliders.acceleration.value=throttle_value;
+    sliders.acceleration.update_view();
+
+    /*
+    if(s.keys[32]){
+      s.throttle=0.1;
+    }else{
+      s.throttle=0.0;
+    }*/
+
+    s.vel4=velocity_add_v4(s.ori, s.vel4, /*new THREE.Vector3(0,0,-dt*accel)*/dir_vector);
+    normalize_v4(s.vel4);
+    s.vel=four_velocity_to_three_velocity(s.vel4);
+    var speed=s.vel.length();
+
+    var delta=new THREE.Vector3(s.vel4.x*dt, s.vel4.y*dt, s.vel4.z*dt);
+    s.pos=s.pos.add(delta);
+    s.big_pos=s.big_pos.add(delta);
+
+    // Fix for numerical stability
+    if(s.pos.lengthSq()>1E20)s.pos.set(0,0,0);
+
+    s.world_time+=dt*s.vel4.w;
+    s.offset.set(Math.floor(s.pos.x), Math.floor(s.pos.y), Math.floor(s.pos.z));
+    s.object.position.set(s.pos.x-s.offset.x, s.pos.y-s.offset.y, s.pos.z-s.offset.z);
+    s.object.setRotationFromQuaternion(s.ori);
+
+    if(s.vel4.w>340 && s.vel4.w<1700){
+      document.body.style.color="#00a0ff";
+    }else{
+      document.body.style.color="#ff7000";
+    }
+
+    // Fix numerical instability issues
+    infos.speed.textContent=one_minus_x_percent_string(gamma_to_one_minus_beta(s.vel4.w))+"%";//(speed*100).toFixed(6)+"% "+one_minus_x_percent_string(gamma_to_one_minus_beta(s.vel4.w))+"%";
+    infos.gamma.textContent=s.vel4.w.toPrecision(3);//toFixed(3);
+    var dist=s.big_pos.length();
+    if(dist>1E7){
+      infos.distance.textContent=s.big_pos.length().toExponential(2);
+    }else{
+      infos.distance.textContent=s.big_pos.length().toFixed(1);
+    }
+    infos.ship_time.textContent=s.time.toFixed(0);
+    if(s.world_time<1E7){
+      infos.world_time.textContent=s.world_time.toFixed(0);
+    }else{
+      infos.world_time.textContent=s.world_time.toPrecision(3);
+    }
+
+    // Old auto-exposure code, disabled
+    /*
+    if(s.vel.length()>1E-10){
+      var doppler_along_view=doppler_for_view_dir(s.vel, forward);
+      var max_doppler=forward_doppler(s.vel);
+      var exposure_brightest=doppler_to_exposure(max_doppler);
+      var exposure_center=doppler_to_exposure(doppler_along_view);
+      var dp=(forward.dot(s.vel)/s.vel.length());
+      var blend=(dp-0.7)*10;
+      if(blend<0)blend=0; else if(blend>1)blend=1;
+      exposure=exposure_brightest*blend+exposure_center*(1-blend);
+      //exposure=exposure_brightest;
+      // correct for crowding
+      exposure*=exposure;
+    }else{
+      exposure=1;
+    }*/
+    //exposure=Math.pow(forward_doppler(s.vel), -2.5);
+
+
+    if(sliders.exposure){
+      exposure=Math.pow(2.51188643151,sliders.exposure.value*sliders.exposure.scale);//doppler_to_exposure(max_doppler)*Math.pow(max_doppler, -0.7) ;
+    }
+
+    //infos.exposure.textContent=Math.log(exposure).toFixed(5);
+    infos.doppler.textContent=doppler_for_view_dir(s.vel, forward).toPrecision(3);
+    var fwd_doppler=forward_doppler_from_gamma(s.vel4.w);
+    infos.doppler_max.textContent=fwd_doppler.toPrecision(3);
+
+    //color_storage_scale=Math.pow(Math.min(fwd_doppler,4000),-0.75)/64;//Math.pow(Math.min(fwd_doppler, 1000),-1)/64;
+
+    // Calculate scaling for the colors (to avoid exceeding half-float range in the render target)
+    fwd_doppler=Math.min(fwd_doppler, 6000);
+    var fwd_doppler2=fwd_doppler*fwd_doppler;
+    var a=temperature_to_color(6000*fwd_doppler)[1]/fwd_doppler2;
+    var b=temperature_to_color(2.74*fwd_doppler)[1]*CMB_scale/fwd_doppler2;
+
+    color_storage_scale=Math.min(2048/((a+b)*exposure),1/64);
+
+    if(fwd_doppler>1300){// ad-hoc anti overflow nonsense
+      color_storage_scale/=Math.min(2,1+(fwd_doppler-1300)/1000);
+    }
+
+    var exp_adj=exposure;
+
+    uniforms_stars.brightness_scale.value=resolution_brightness_factor*exp_adj*color_storage_scale;
+    uniforms_cmb.brightness_scale.value=resolution_brightness_factor*exp_adj*CMB_scale*color_storage_scale/(20.0);
+    screen_quad_mat.uniforms.color_scale.value=1/color_storage_scale;
+
+    update_explanation(speed, dt);
+
+    if(this.mouse_is_down){
+      //console.log("mouse down");
+    }else{
+      //console.log("mouse up");
+    }
+  };
+}
+
+var spaceship;
+
+function make_arrows(){
+    var n=6;
+    var geometry = new THREE.BufferGeometry();
+    var positions = new Float32Array([
+    -1,0,0,
+    1,0,0,
+    0,-1,0,
+    0,1,0,
+    0,0,-1,
+    0,0,1
+    ]);
+    var colors = new Float32Array([
+    1,0,0,
+    1,0,0,
+    0,1,0,
+    0,1,0,
+    0,0,1,
+    0,0,1
+    ]);
+    geometry.setAttribute( 'position', new THREE.Float32BufferAttribute( positions, 3 ) );
+    geometry.setAttribute( 'color', new THREE.Float32BufferAttribute( colors, 3 ) );
+    var material = new THREE.LineBasicMaterial( { color: 0xffffff, vertexColors: THREE.VertexColors } );
+    return new THREE.LineSegments(geometry, material);
+}
+
+function BitDeinterlace(v){
+	result=[0,0,0];
+	var i=0;
+	while(v){
+		result[0]=result[0]|((v&1)<<i);
+		result[1]=result[1]|((v&2)<<i);
+		result[2]=result[2]|((v&4)<<i);
+		v>>=3;
+		i++;
+	}
+	result[1]=result[1]>>1;
+	result[2]=result[2]>>2;
+  return result
+}
+
+function parse_arguments(){
+  try{
+    if(URLSearchParams){
+      console.log(location.hash);
+      var params = new URLSearchParams(location.hash.substring(1));
+      var v=params.get("v") || params.get("beta");
+      if(v!=null){
+        v=parseFloat(v);
+        if(Math.abs(v)<1){// gamma=1/sqrt(1-v*v) v*v=1-1/gamma*gamma
+          spaceship.vel.z=-v;
+          spaceship.vel4=four_velocity(spaceship.vel);
+        }
+      }
+      var gamma=params.get("gamma");
+      if(gamma!=null){
+        gamma=parseFloat(gamma);
+        if(!isNaN(gamma) && gamma>=1.0){// gamma=1/sqrt(1-v*v) v*v=1-1/gamma*gamma
+          spaceship.vel4.w=gamma;
+          normalize_from_gamma(spaceship.vel4, spaceship.forward);
+          /*
+          if(spaceship.vel.z<=0){
+            spaceship.vel.z=-Math.sqrt(1-1/(gamma*gamma));
+          }else{
+            spaceship.vel.z=Math.sqrt(1-1/(gamma*gamma));
+          }*/
+        }
+      }
+      var acceleration=params.get("acceleration");
+      if(acceleration!=null){
+        acceleration=parseFloat(acceleration);
+        if(!isNaN(acceleration)){
+          throttle_value=acceleration;
+        }
+      }
+      if(params.get("noui")==undefined){
+        document.getElementById("all_ui").style.visibility="visible";
+      }else{
+        document.getElementById("all_ui").style.visibility="hidden";
+      }
+      var param_color_storage_bias=params.get("color_storage_bias");
+      if(param_color_storage_bias!=null){
+        color_storage_bias=parseFloat(param_color_storage_bias);
+      }
+
+    }
+  }catch(e){
+    console.log("Error parsing arguments: "+e);
+  }
+}
+
+var supports_webgl=false;
+
+function failed(){
+  document.getElementsByTagName("html")[0].innerHTML=
+"<head><meta charset=\"utf-8\"><title>Relativistic Spaceship</title><style>\
+body{font-size:2em;}</style></head><body><html>\
+Sorry, your device does not support necessary WebGL extensions to display this page.<br>You can try a different browser.\
+<br>Required <span id=\"webgl\">WebGL version: 1.0</span>, with extensions: \
+<span id=\"thf\">OES_texture_half_float</span>, \
+<span id=\"thfl\">OES_texture_half_float_linear</span>\
+</html>";
+  try{
+    if(!supports_webgl)document.getElementById("webgl").style.color="red";
+    if(renderer){
+      if(!renderer.extensions.get('OES_texture_half_float'))document.getElementById("thf").style.color="red";
+      if(!renderer.extensions.get('OES_texture_half_float_linear'))document.getElementById("thfl").style.color="red";
+    }
+  }catch(e){
+    console.log(e);
+  }
+}
+
+function for_all_elements(class_names, f){
+  for(var i=0; i<class_names.length; ++i){
+    var list=document.getElementsByClassName(class_names[i]);
+    for(var j=0; j<list.length; ++j){
+      f(list[j]);
+    }
+  }
+}
+
+/* View in fullscreen */
+function openFullscreen() {
+  var elem = document.documentElement;
+  if (elem.requestFullscreen) {
+    elem.requestFullscreen();
+  } else if (elem.mozRequestFullScreen) { /* Firefox */
+    elem.mozRequestFullScreen();
+  } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari and Opera */
+    elem.webkitRequestFullscreen();
+  } else if (elem.msRequestFullscreen) { /* IE/Edge */
+    elem.msRequestFullscreen();
+  }
+}
+
+/* Close fullscreen */
+function closeFullscreen() {
+  var elem = document.documentElement;
+  if (document.exitFullscreen) {
+    document.exitFullscreen();
+  } else if (document.mozCancelFullScreen) { /* Firefox */
+    document.mozCancelFullScreen();
+  } else if (document.webkitExitFullscreen) { /* Chrome, Safari and Opera */
+    document.webkitExitFullscreen();
+  } else if (document.msExitFullscreen) { /* IE/Edge */
+    document.msExitFullscreen();
+  }
+}
+
+var is_fullscreen=false;
+function toggleFullscreen(){
+  is_fullscreen=!is_fullscreen;
+  if(is_fullscreen){
+    openFullscreen();
+  }else{
+    closeFullscreen();
+  }
+}
+
+function init() {
+    for_all_elements(["number_box", "info_text"],
+    function(l){
+      infos[l.id]=l;
+    });
+    for_all_elements(["slider"],
+    function(l){
+      sliders[l.id]=Slider({}, l, "v");
+    });
+
+    sliders.exposure.scale=15;
+    sliders.exposure.value_str=function(){
+      var v=-sliders.exposure.value*sliders.exposure.scale;
+      return (v>=0?"+"+v.toFixed(2) : v.toFixed(2)) + "mag";
+    }
+
+    sliders.acceleration.scale=1;
+    sliders.acceleration.value_str=function(){
+      var v=sliders.acceleration.value*sliders.acceleration.scale;
+      return (v>=0?"+"+v.toFixed(2) : v.toFixed(2)) + " m/s²";
+    }
+    sliders.acceleration.on_changed=function(){
+      throttle_value=sliders.acceleration.value;
+    }
+
+    var supports_half=false;
+    var supports_float=false;
+    try{
+      container = document.getElementById( 'canvas' );
+      renderer = new THREE.WebGLRenderer( {antialias: false} );
+      supports_half=(renderer.extensions.get('OES_texture_half_float'))&&(renderer.extensions.get('OES_texture_half_float_linear'));
+      // if didn't throw by now, webgl works
+      supports_webgl=true;
+      supports_float=(renderer.extensions.get('OES_texture_float'))&&(renderer.extensions.get('OES_texture_float_linear'));
+    }catch(e){
+
+    }
+
+    //failed();
+
+    var texture_type=THREE.UnsignedByteType;
+    if(supports_half){
+      texture_type=THREE.HalfFloatType;
+    }else if(supports_float){
+      texture_type=THREE.FloatType;
+    }else{
+      failed();
+      return false;
+      //texture_type=THREE.UnsignedByteType;// won't really work
+    }
+
+    if(URLSearchParams){
+      var params = new URLSearchParams(location.hash.substring(1));
+      var v=params.get("full_float");
+      if(v!=null){
+        texture_type=THREE.FloatType;
+      }
+    }
+
+    throttle_element = document.getElementById('throttle');
+    throttle_bar_element = document.getElementById('throttle_bar');
+
+    var w=container.clientWidth;
+    var h=container.clientHeight;
+
+    render_target = new THREE.WebGLRenderTarget( w, h, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      //blending: THREE.ScreenBlending,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.SrcAlphaFactor,
+      blendDst: THREE.OneFactor,
+      format: THREE.RGBAFormat,
+      type: use_float_texture ? texture_type : THREE.UnsignedByteType,
+      depthBuffer: false
+    });
+    screen_quad_mat = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { type: "t", value: render_target.texture },
+        color_scale: { type: "f", value: 1/color_storage_scale },
+        color_bias: {type: "v3", value: new THREE.Vector3(0,0,0)}
+      },
+      vertexShader: document.getElementById( 'tonemap_vs' ).textContent,
+      fragmentShader: document.getElementById( 'tonemap_fs' ).textContent,
+      transparent: true,
+      depthWrite: false,
+    });
+
+    fs_quad_scene = new THREE.Scene();
+
+    fs_quad = new THREE.Mesh( new THREE.PlaneBufferGeometry(w, h), screen_quad_mat );
+    fs_quad.position.z = -100;
+    fs_quad_scene.add( fs_quad );
+
+    fs_quad_camera = new THREE.OrthographicCamera( w / - 2, w / 2, h / 2, h / - 2, -10000, 10000 );
+    fs_quad_camera.position.z = 100;
+
+
+    renderer.setPixelRatio( window.devicePixelRatio );
+    renderer.setSize( w, h );
+    container.appendChild( renderer.domElement );
+    window.addEventListener( 'resize', onWindowResize, false );
+
+    bloom_pass = new PyramidBloomPass();
+
+    //bloom_pass.bloom_falloff_color=new THREE.Vector3( 0.8, 0.8, 0.8);
+    bloom_pass.bloom_falloff_color=new THREE.Vector3( 0.7, 0.7, 0.7);
+    bloom_pass.bloom_multiplier_color=new THREE.Vector3( 0.1, 0.1, 0.1);
+
+    //camera = new THREE.OrthographicCamera( - 1, 1, 1, - 1, -1, 1 );
+    camera = new THREE.PerspectiveCamera( 50, w / h, 0.1, 1000 );
+    camera.position.set( 0, 0, 1 );
+
+    spaceship=new Spaceship(camera, container);
+
+    //controls = new THREE.OrbitControls( camera, container );
+    //controls.update();
+
+    scene = new THREE.Scene();
+    var geometry = new THREE.BufferGeometry();
+
+    var levels=5;
+    var bits_per_component=5;
+    var n=1<<(bits_per_component*3);
+    var offset=0.5-(1<<(bits_per_component-1));// 0.5-16 = -15.5
+    // range: -15.5 .. 15.5
+    var max_r2=offset*offset;
+    var positions = new Float32Array(levels*n*4);
+    var idx=0;
+    for(var level=0; level<levels; ++level){
+      var scale=1<<level;
+      for(var i=0; i<n; ++i){
+          var pos=BitDeinterlace(i);
+          var r2=(pos[0]+offset)*(pos[0]+offset)+(pos[1]+offset)*(pos[1]+offset)+(pos[2]+offset)*(pos[2]+offset);
+          if(r2>max_r2)continue;
+          positions[idx++]=(pos[0]+offset)*scale;
+          positions[idx++]=(pos[1]+offset)*scale;
+          positions[idx++]=(pos[2]+offset)*scale;
+          positions[idx++]=level;
+      }
+    }
+    var attrib=new THREE.Float32BufferAttribute( positions, 4 );
+    attrib.count=idx/4;
+    geometry.setAttribute( 'position',  attrib);
+    geometry.setAttribute( 'my_position', attrib);
+    geometry.setDrawRange(0, idx/4);
+
+
+    var material =  new THREE.ShaderMaterial( {
+        uniforms: uniforms_stars,
+        vertexShader: document.getElementById( 'starfield_vs' ).textContent,
+        fragmentShader: document.getElementById( 'starfield_fs' ).textContent,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.SrcAlphaFactor,
+        blendDst: THREE.OneFactor,
+    } );
+
+    mesh_stars = new THREE.Points( geometry, material );
+    mesh_stars.frustumCulled=false;
+
+    scene.add( mesh_stars );
+
+
+    var cmb_material =  new THREE.ShaderMaterial( {
+        uniforms: uniforms_cmb,
+        vertexShader: document.getElementById( 'cmb_vs' ).textContent,
+        fragmentShader: document.getElementById( 'starfield_fs' ).textContent,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.SrcAlphaFactor,
+        blendDst: THREE.OneFactor,
+    } );
+
+    var cmb_geometry=new THREE.BufferGeometry();
+    var attrib2=new THREE.Float32BufferAttribute( dodecahedron_vertices, 3 );
+    cmb_geometry.setAttribute( 'position',  attrib2);
+
+    var cmb_mesh=new THREE.Points(cmb_geometry, cmb_material);
+    cmb_mesh.frustumCulled=false;
+    scene.add(cmb_mesh);
+
+    onWindowResize();
+    //scene.add( make_arrows() );
+    parse_arguments();
+
+    window.addEventListener("hashchange", parse_arguments, false);
+
+
+    window.addEventListener("load",function() {
+    	setTimeout(function(){
+    		window.scrollTo(0, 1);
+    	}, 0);
+    });
+    return true;
+}
+
+function onWindowResize() {
+
+  var w=container.clientWidth;
+  var h=container.clientHeight;
+  console.log("Resize width: "+w+" height: "+h);
+
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize( w, h);
+    render_target.setSize(w, h);
+
+    resolution_brightness_factor=h/20.0;
+}
+
+function animate(time_ms) {
+    global_time_ms=time_ms;
+    if(prev_time_ms==-1)prev_time_ms=time_ms;
+    var dt=time_ms-prev_time_ms;
+    //uniforms_E.time.value = time_ms / 1000;
+    requestAnimationFrame( animate );
+    //controls.update();
+    spaceship.update(dt/1000);
+
+    uniforms_stars.offset.value.set(spaceship.offset.x%grid_wraparound, spaceship.offset.y%grid_wraparound, spaceship.offset.z%grid_wraparound);
+    var wts_q=spaceship.ori.clone();
+    wts_q.w=-wts_q.w;
+    var v_local=spaceship.vel.clone().applyQuaternion(wts_q);
+    uniforms_stars.velocity.value=v_local;
+    uniforms_stars.frac_cam_pos.value.copy(camera.position);
+
+    var lm=new THREE.Matrix4();
+    lm.makeRotationFromQuaternion(spaceship.ori.clone().conjugate());
+    //lm.multiply(lorentz_matrix(spaceship.vel, 2000));
+
+    lm.multiply(lorentz_matrix_v4(clamp_gamma(spaceship.vel4, 1E6)));
+
+    uniforms_stars.lorentz.value=lm;
+
+    uniforms_cmb.lorentz.value=lm;
+    //document.getElementById("debug_matrix").textContent=JSON.stringify(lm);
+
+    var c=color_storage_bias;
+    renderer.setClearColor(new THREE.Color(c,c,c),1);
+    renderer.setRenderTarget(render_target);
+    //console.log(bloom_pass.total_brightness_factor.x);
+
+    renderer.render( scene, camera );
+
+    bloom_pass.render(renderer, render_target, render_target, null, false);
+
+    renderer.setRenderTarget(null);
+
+    screen_quad_mat.uniforms.color_bias.value.set(
+      color_storage_bias*bloom_pass.total_brightness_factor.x,
+      color_storage_bias*bloom_pass.total_brightness_factor.y,
+      color_storage_bias*bloom_pass.total_brightness_factor.z);
+    renderer.render(fs_quad_scene, fs_quad_camera)
+
+    prev_time_ms=time_ms;
+}
+
+function get_touch_by_id(list, id){
+  for(var i=0; i<list.length; ++i){
+    if(list[i].identifier==id)return list[i];
+  }
+  if(id===0){
+    return list[0];
+  }else{
+    return null;
+  }
+}
+
+// slider implementation
+function Slider(obj, el, direction){
+  var width_or_height;
+  var top_or_left;
+  var event_opts={capture:true, passive: false};
+  if(direction=="h"){
+    width_or_height="width";
+    top_or_left="left";
+  }else{
+    width_or_height="height";
+    top_or_left="top";
+  }
+  obj.el=el;
+  obj.num_el=el.getElementsByClassName("slider_number")[0];
+  obj.bar_el=el.getElementsByClassName("slider_bar")[0];
+  obj.value_str=function(){
+    return obj.value.toFixed(2);
+  }
+  obj.on_changed=function(v){
+  }
+  obj.value=0;
+  obj.old_value=0;
+
+  obj.update_view=function(){
+    if(obj.value==obj.old_value)return;
+    obj.on_changed();
+    var y=0.5-0.5*obj.value;
+    if(y<0.5){
+      obj.bar_el.style[top_or_left]=(y*100)+"%";
+      obj.bar_el.style[width_or_height]=((0.5-y)*100)+"%";
+      obj.bar_el.style.backgroundColor="#00af00";
+    }else{
+      obj.bar_el.style[top_or_left]="50%";
+      obj.bar_el.style[width_or_height]=((y-0.5)*100)+"%";
+      obj.bar_el.style.backgroundColor="#bf0000";
+    }
+    obj.num_el.textContent=obj.value_str();
+    obj.num_el.style[top_or_left]=(y*100)+"%";
+    obj.num_el.classList.remove("hidden");
+    obj.num_el.classList.add("visible");
+    obj.old_value=obj.value;
+    window.setTimeout(function(){
+       obj.num_el.classList.remove("visible");
+       obj.num_el.classList.add("hidden");
+      }, 500);
+  }
+  obj.update_event=function(e, clientY){
+    var rect = el.getBoundingClientRect();
+    var y = (clientY - rect.top)/rect.height;
+    if(y<0.02)y=0;
+    if(y>0.98)y=1;
+    obj.value = 2*(0.5-y);
+    if(Math.abs(obj.value)<0.02)obj.value=0;
+    obj.update_view();
+  }
+  obj.mousemove=function(e){
+    obj.update_event(e, e.clientY);
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  obj.mouseup=function(e){
+    console.log("mouse up on slider");
+    window.removeEventListener('mousemove', obj.mousemove, event_opts);
+    window.removeEventListener('mouseup', obj.mouseup, event_opts);
+    e.preventDefault();
+  }
+  obj.mousedown=function(e){
+    obj.is_down=true;
+    obj.update_event(e, e.clientY);
+    window.addEventListener( 'mousemove', obj.mousemove, event_opts );
+    window.addEventListener( 'mouseup', obj.mouseup, event_opts);
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  el.addEventListener("mousedown", obj.mousedown);
+
+  obj.touchstart=function(e){
+    console.log("Slider touch start");
+    var old_touch_id=obj.touch_id;
+    touch=e.changedTouches[0];
+    if(touch){
+      obj.touch_id=touch.identifier || 0;
+      obj.update_event(e, touch.clientY);
+      if(!old_touch_id){
+        console.log("Adding slider touch handlers");
+        window.addEventListener("touchmove", obj.touchmove, event_opts);
+        window.addEventListener("touchend", obj.touchend, event_opts);
+        window.addEventListener("touchcancel", obj.touchend, event_opts);
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+  }
+  obj.touchmove=function(e){
+    console.log("Slider touch moved");
+    touch=get_touch_by_id(e.changedTouches, obj.touch_id);//e.changedTouches.item(obj.touch_id);
+    if(touch){
+      obj.update_event(e, touch.clientY);
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+  obj.touchend=function(e){
+    console.log("Slider touch end");
+    touch=get_touch_by_id(e.changedTouches, obj.touch_id);
+    if(touch){
+      console.log("Removing slider touch handlers");
+      window.removeEventListener("touchmove", obj.touchmove, event_opts);
+      window.removeEventListener("touchend", obj.touchend, event_opts);
+      window.removeEventListener("touchcancel", obj.touchend, event_opts);
+      obj.touch_id=null;
+    }
+  }
+  el.addEventListener("touchstart", obj.touchstart, event_opts);
+  return obj;
+}
+
+function hide_button_click(){
+  var d = document.getElementById("hideable");
+  var m = document.getElementById("collapse_mark");
+  if (d.style.display === "none") {
+    d.style.display = "block";
+    m.textContent="";
+  } else {
+    d.style.display = "none";
+    m.textContent="Click here to show the text again.";
+  }
+}
+
+
+var about=document.getElementById("about");
+
+
+function hide_about(){
+  console.log("hide about");
+  about.classList.remove("visible");
+  about.classList.add("hidden_fast");
+  window.removeEventListener("mousedown", hide_about);
+  window.removeEventListener("touchstart", hide_about);
+}
+
+function show_about(){
+  console.log("show about");
+  about.classList.remove("hidden_fast");
+  about.classList.add("visible");
+  window.addEventListener("mousedown", hide_about);
+  window.addEventListener("touchstart", hide_about);
+}
+
+if(init())animate();
+</script>
+</body>
+</html>
